@@ -8,7 +8,7 @@ This plugin is useful for:
 
 - **Temporarily excluding** a provider during development or testing
 - **Enforcing provider restrictions** in production deployments
-- **Graying out** disabled providers in the Settings → Models UI and function call picker
+- **Hiding** disabled providers in the model picker, with the on/off switches on Settings → Providers
 - **Persisting** disable state across restarts via a JSON state file
 
 ### Core Concepts
@@ -17,14 +17,14 @@ This plugin is useful for:
 |---------|-------------|
 | **Provider Disable Set** | A JSON file (`provider-disable.json`) containing the list of disabled provider identifiers (e.g., `deepseek-official`, `nvidia`) |
 | **Host Enforcement** | The DSH server host intercepts all outbound API requests and rejects those targeting disabled providers with a `ProviderDisabledError` |
-| **Client Graying** | The browser UI uses a `MutationObserver` + stylesheet to gray out model picker groups and shows an enable toggle in Settings → Models |
+| **Client UI** | Settings → Providers lists the providers Models has set up, each with a switch. A stylesheet hides disabled groups in the model picker |
 | **State Persistence** | Disable state survives restarts — stored in `$DSH_HOME/provider-disable.json` |
 | **Cordis Integration** | The client waits for the `slots` service (`exports.inject = ['slots']`) and the host registers routes through `ctx.inject(['connection'], cb)` |
 
 ### How It Works
 
 1. **Client side** (browser): 
-   - React toggle components appear in Settings → Models per provider card
+   - Settings → Providers lists each provider that Models has set up, with a switch
    - A `MutationObserver` watches the model picker for provider group changes
    - CSS `[data-provider-disable-off]` + stylesheet grayes disabled groups
    - `useSyncExternalStore` subscribes to state changes from the host
@@ -67,7 +67,7 @@ dsh-plugin-provider-disable/
 | Limit | Detail |
 |-------|--------|
 | **Provider IDs** | The id is the provider route id (e.g., `deepseek-official`, `nvidia`). The picker matcher takes the longest `-`-suffix among all known ids, so `openai` and `azure-openai` never cross-match. |
-| **Max Providers** | No hard limit on number of disabled providers, but the UI shows one toggle per provider namespace in Settings → Models. |
+| **Max Providers** | No hard limit on disabled ids. The page lists only providers Models has set up, one switch each. |
 | **State File** | Located at `$DSH_HOME/provider-disable.json` — `$DSH_HOME` when set, else `~/.dsh`. |
 | **Restart Required** | After editing the state file or the plugin source, restart `dsh web` for changes to take effect (bundle layer reload). |
 | **One-shot runs** | `dsh --profile <name> "<task>"` honors the disabled set through the same host listener while that run executes. |

@@ -91,8 +91,8 @@ describe('describeProviders', () => {
     assert.deepEqual(
       snapshot.providers,
       [
-        { id: 'nvidia', name: 'nvidia', settingsNs: 'llm-pi-ai', disabled: true },
-        { id: 'deepseek-official', name: 'DeepSeek', settingsNs: 'llm-deepseek', disabled: false },
+        { id: 'nvidia', name: 'nvidia', settingsNs: 'llm-pi-ai', active: true, disabled: true },
+        { id: 'deepseek-official', name: 'DeepSeek', settingsNs: 'llm-deepseek', active: false, disabled: false },
       ],
     )
     assert.deepEqual(snapshot.disabled, ['nvidia'])

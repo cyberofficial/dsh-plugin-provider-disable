@@ -2,7 +2,7 @@
   "name": "dsh-plugin-provider-disable",
   "version": "0.1.0",
   "private": true,
-  "description": "Disable an entire provider (model set) without deleting it: requests to disabled providers are rejected, and their models are grayed out in the model picker",
+  "description": "Disable an entire provider (model set) without deleting it: Settings → Providers turns it off, requests to it are rejected, and its models leave the picker",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

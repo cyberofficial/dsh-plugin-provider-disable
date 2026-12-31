@@ -30,8 +30,8 @@ running harness only at startup. Reload the page afterwards.
 ### Step 3: Verify
 
 1. Open the DSH web GUI
-2. Navigate to **Settings → Models** — every provider card now has a
-   `Disable provider` button (the state fetch runs on page interactions)
+2. Navigate to **Settings → Providers** — each registered provider has a
+   switch (the state fetch runs when the page opens)
 3. Open the composer model picker — a disabled provider's group is hidden
 
 ## What Happens During Install
@@ -40,7 +40,7 @@ running harness only at startup. Reload the page afterwards.
   `cordis.patch.yml` automatically (it declares `dsh.bundle`)
 - The host half mounts: the `agent/request` enforcement listener plus the
   `GET/POST /api/plugins/provider-disable/state` route on the shared `/api` channel
-- The client half registers the settings-card toggles (`settings.models.provider-card`
+- The client half registers the Settings page (`settings.section` id `provider-disable`
   slot) and the picker stylesheet + MutationObserver
 - The state file `$DSH_HOME/provider-disable.json` is created on first write
 

@@ -2,7 +2,7 @@
  * Client-half test. Loads the checked-in bundle exactly the way the browser
  * module system does (window.__ModuleLoader__.load), mounts it against a jsdom
  * document with a fake context and a fake host route, then asserts the
- * surfaces: settings-card toggles and picker group hiding for disabled
+ * surfaces: the Settings → Providers page and picker group hiding for disabled
  * providers (including groups that render asynchronously after the menu opens).
  *
  * jsdom and react are test-only deps: a plain `npm install` puts them in this
@@ -174,7 +174,7 @@ const maybe = jsdom === undefined ? describe.skip : describe
 maybe('client bundle', () => {
   it('declares the slots dependency so the Loader applies it after the renderer', () => {
     const { exports } = boot(structuredClone(initialState))
-    assert.deepEqual(exports.inject, ['slots'])
+    assert.deepEqual(exports.inject, ['slots', 'configForms'])
     assert.equal(exports.name, 'dsh-plugin-provider-disable')
     assert.equal(typeof exports.apply, 'function')
   })
@@ -334,6 +334,73 @@ maybe('client bundle', () => {
       'DeepSeek-V4',
       'focus lands on a visible row instead of dropping to <body>',
     )
+  })
+
+  it('registers a Settings page instead of a Models provider-card entry', async () => {
+    const registrations = []
+    const slots = {
+      inject(_name, install) {
+        const dispose = install()
+        return () => { if (typeof dispose === 'function') dispose() }
+      },
+      register(options, component) {
+        registrations.push({ options, component })
+        return () => {}
+      },
+    }
+    const { exports } = boot(structuredClone(initialState))
+    exports.apply({
+      get: (key) => key === 'slots' ? slots : undefined,
+      effect: (fn) => { fn() },
+      logger: { info() {}, warn() {} },
+    })
+    await sleep(0)
+    const names = registrations.map((entry) => entry.options.name).sort()
+    assert.deepEqual(names, ['settings.section', 'settings.section.icon'])
+    assert.equal(registrations.every((entry) => entry.options.id === 'provider-disable'), true)
+    assert.equal(registrations.every((entry) => entry.options.label === 'Providers'), true)
+    assert.equal(registrations.some((entry) => entry.options.name === 'settings.models.provider-card'), false)
+  })
+
+  it('lists only providers Models has set up, not the installed catalog', () => {
+    const { exports } = boot(structuredClone(initialState))
+    const snapshot = {
+      providers: [
+        { id: 'nvidia', name: 'nvidia', settingsNs: 'llm-pi-ai', disabled: true },
+        { id: 'anthropic', name: 'anthropic', settingsNs: 'llm-pi-ai', disabled: false },
+        { id: 'deepseek-official', name: 'DeepSeek API', settingsNs: 'llm-deepseek', disabled: false },
+      ],
+      disabled: ['nvidia', 'cline'],
+    }
+    const configured = { ready: true, ids: new Set(['nvidia', 'vultr']) }
+    const rows = exports.visibleProviders(snapshot, configured)
+    assert.deepEqual(rows.map((row) => row.id), ['deepseek-official', 'nvidia'])
+    assert.equal(rows.some((row) => row.id === 'anthropic' || row.id === 'cline'), false)
+  })
+
+  it('renders a switch for each listed provider', async () => {
+    const state = {
+      providers: [
+        { id: 'nvidia', name: 'nvidia', active: true, disabled: true },
+        { id: 'grok', name: 'grok', active: true, disabled: false },
+      ],
+      disabled: ['nvidia'],
+      updatedAt: null,
+    }
+    const { exports } = boot(state)
+    exports.apply({
+      get: () => undefined,
+      effect: (fn) => { fn() },
+      logger: { info() {}, warn() {} },
+    })
+    await sleep(0)
+    const html = ReactDOMServer.renderToStaticMarkup(React.createElement(exports.ProviderSettingsSection))
+    assert.match(html, /role="switch"/)
+    assert.match(html, /aria-checked="false"/)
+    assert.match(html, /aria-checked="true"/)
+    assert.match(html, />nvidia</)
+    assert.match(html, />grok</)
+    assert.match(html, /Models are hidden and requests are rejected/)
   })
 
   it('does not hide an enabled provider whose id ends with a disabled id', async () => {

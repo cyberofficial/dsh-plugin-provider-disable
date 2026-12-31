@@ -15,13 +15,15 @@ A normal, permanently-installed DSH plugin with a host half and a browser half.
 Settings → Models can add, edit, and delete providers, but there is no way to
 say "keep this provider configured, just stop using it right now". Deleting
 loses the key and the model list; leaving it enabled means it stays in the
-picklist and stale sessions keep reaching for it.
+picklist and stale sessions keep reaching for it. The on/off control lives on
+its own Settings page, because the Models provider-card seat holds one plugin
+per adapter family.
 
 ## What it does
 
-- **Settings → Models**: every provider card gains a `Disable provider` /
-  `Enable provider` button (registered through the `settings.models.provider-card`
-  extension slot — no harness files are patched).
+- **Settings → Providers**: a page of its own, one switch per registered
+  provider (`settings.section`, ordered just after Models). Turning a switch
+  off hides that provider's models and rejects requests. Keys stay on Models.
 - **Model picker**: a disabled provider's model group is hidden
   (`display:none`) from the composer dropdown, so its rows can't be chosen.
 - **Enforcement**: a host listener on the `agent/request` waterfall inspects
@@ -59,7 +61,7 @@ then reload the page. Both the host route and the browser bundle ship built in
 | Toggle store | `lib/state.js` | Atomic JSON file under `$DSH_HOME`; tolerant reads |
 | Enforcement | `lib/index.js` → `agent/request` | Throws `ProviderDisabledError` for a disabled provider |
 | State API | `lib/index.js` → `GET/POST /api/plugins/provider-disable/state` | Exact fetch route on the shared `/api` channel (already trust- and auth-fenced) |
-| Settings toggles | `lib/client.js` → `settings.models.provider-card` | One keyed entry per settings namespace |
+| Settings toggles | `lib/client.js` → `settings.section` id `provider-disable` | One page, one switch per registered provider |
 | Picker hiding | `lib/client.js` → MutationObserver + `<style>` | Marks each `[role="group"]` section for a disabled provider so the stylesheet hides it |
 
 The provider list comes from the host (`llm.listProviders()` joined with
@@ -71,14 +73,14 @@ toggle list on the next state refresh — no plugin update required.
 - **The toggle is by provider route id**, not by individual model. Disabling
   `nvidia` disables every model it serves; that is the point of a "model set".
 - **A disabled provider stays selected in an existing session.** Its turn fails
-  with the rejection message until you re-enable it or select another model —
-  deliberate, so a stale session cannot silently burn a provider you switched
-  off.
+  with the rejection message until you re-enable it under Settings → Providers
+  or select another model — deliberate, so a stale session cannot silently burn
+  a provider you switched off.
 - **The picker hiding is cosmetic-plus.** It removes a disabled provider's group
   from view; it is not the security boundary. The host listener is.
 - **Provider list changes need a refresh cycle.** When you add a provider while
-  the plugin is running, its card toggle appears after the next state fetch
-  (opening the picker or the Models page triggers one).
+  the plugin is running, its switch appears the next time Settings → Providers
+  opens, or the picker opens.
 - **One writer assumption.** The state file is written by the harness process
   only; editing it by hand while the harness runs is picked up on next restart.
 

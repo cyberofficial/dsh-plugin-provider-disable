@@ -5,10 +5,10 @@
 ### Via the Settings UI
 
 1. Open DSH web GUI
-2. Navigate to **Settings → Models**
-3. You'll see toggle switches for each provider
+2. Navigate to **Settings → Providers** (the page just after Models)
+3. Each registered provider has a switch
    - **Enabled**: Provider is active, requests proceed normally
-   - **Disabled**: Provider is grayed out in the picker, requests throw `ProviderDisabledError`
+   - **Disabled**: Provider is hidden in the picker, requests throw `ProviderDisabledError`
 
 ### Clicking a Toggle
 
@@ -110,7 +110,7 @@ Even in one-shot mode, if a disabled provider is encountered, the request will b
 | **Hyphenated IDs** | Ids with hyphens (`deepseek-official`) work; the matcher uses the longest `-`-suffix, so `openai` vs `azure-openai` cannot cross-match |
 | **No model-level control** | Cannot disable specific models within a provider |
 | **CSS graying only** | Visual graying is client-side; host enforcement is the actual security boundary |
-| **Slots dependency** | Client toggles require `exports.inject = ['slots']` to wait for the renderer |
+| **Slots dependency** | The Providers page requires `exports.inject = ['slots']` to wait for the renderer |
 | **Cordis guard** | Host must use `ctx.inject(['connection'], cb)` — outer `ctx.connection` is rejected |
 | **State format** | JSON must have a `disabled` array of ids; unreadable or corrupt files degrade to the empty state (no crash at boot) |
 | **Restart required** | Hand edits to the state file are read on the next `dsh web` restart; UI toggles take effect immediately |
@@ -118,11 +118,12 @@ Even in one-shot mode, if a disabled provider is encountered, the request will b
 
 ## Troubleshooting
 
-### Toggles Not Appearing in Settings
+### Providers Page Missing from Settings
 
-1. Verify client declares `exports.inject = ['slots']`
+1. Verify client declares `exports.inject = ['slots']` and registers `settings.section` id `provider-disable`
 2. Ensure `dsh web` was restarted after plugin install
 3. Check browser console for errors
+4. The page lists registered providers, not the whole dormant catalog. A disabled id that is no longer registered still appears so it can be turned back on.
 
 ### Requests Not Being Rejected
 

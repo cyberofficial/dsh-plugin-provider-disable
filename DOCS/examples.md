@@ -111,7 +111,7 @@ curl -s http://127.0.0.1:3080/api/plugins/provider-disable/state
 
 ### Step 2: Disable a provider
 
-In **Settings → Models**, press `Disable provider` on its card. One click is
+In **Settings → Providers**, turn off its switch. One click is
 one `POST`:
 
 ```sh

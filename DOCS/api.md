@@ -122,7 +122,7 @@ resolves, a provider id in the disabled set throws:
 ```text
 ProviderDisabledError: Provider "nvidia" is disabled (model "<model-id>"): the
 harness does not send requests to disabled providers. Re-enable it under
-Settings → Models (toggles provided by dsh-plugin-provider-disable), or pick a
+Settings → Providers (the page provided by dsh-plugin-provider-disable), or pick a
 model from an enabled provider.
 ```
 
